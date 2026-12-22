@@ -261,6 +261,16 @@ export function lessonForRound(
 export function isPracticeLesson(o: LessonOptions) {
   return !!practiceOptions(o);
 }
+/** Minutes for [intro, game, sharing, wrap-up] in each lesson length. */
+export const LESSON_FLOW: Record<number, [number, number, number, number]> = {
+  15: [2, 11, 2, 0],
+  25: [3, 17, 3, 2],
+  40: [5, 25, 5, 5],
+};
+/** Play time at which about five minutes of the chosen lesson remain. */
+export function closingTimeMs(o: Pick<LessonOptions, "minutes">) {
+  return (o.minutes - LESSON_FLOW[o.minutes][0] - 5) * 60_000;
+}
 export function shouldSuggestHint(
   idleMs: number,
   mistakes: number,

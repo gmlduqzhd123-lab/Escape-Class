@@ -71,7 +71,7 @@
   border-radius: 24px;
   background: #fffef4f2;
   color: #385148;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 750;
   box-shadow: 0 2px 8px #46633c0a;
   pointer-events: none;
@@ -96,7 +96,7 @@
   border-radius: 25px;
   background: #fffef4f5;
   color: #2e4e3e;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 750;
 }
 .classroom-object-dot {
@@ -130,7 +130,7 @@
   border-radius: 9px;
   background: #e6c46c;
   color: #3f4e32;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
 }
 .classroom-move-label {
@@ -144,14 +144,14 @@
   color: #fff;
   border: 2px solid #f3efce;
   background: #52754be8;
-  font-size: 11px;
+  font-size: 14px;
 }
 .classroom-move-label span {
   display: grid;
   gap: 2px;
 }
 .classroom-move-label small {
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 500;
   color: #f6f4df;
 }
@@ -219,7 +219,7 @@
   min-width: 0;
   min-height: 44px;
   padding: 8px 5px;
-  font-size: 13px;
+  font-size: 14px;
   background: #fffdf3;
   border-color: #d6ddcb;
   border-radius: 11px;
@@ -228,7 +228,7 @@
   margin: 10px 2px 0;
   color: #627166;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 @media (max-width: 600px) {
@@ -244,10 +244,10 @@
     gap: 5px;
   }
   .classroom-3d-places button {
-    font-size: 12px;
+    font-size: 14px;
   }
   .classroom-3d-controls button {
-    font-size: 12px;
+    font-size: 14px;
     padding: 9px 5px;
     gap: 3px;
     min-height: 48px;
@@ -256,11 +256,11 @@
     font-size: 19px;
   }
   .classroom-object-label {
-    font-size: 12px;
+    font-size: 14px;
     padding: 7px 9px 7px 7px;
   }
   .classroom-3d-instruction {
-    font-size: 12px;
+    font-size: 14px;
     margin-top: 8px;
   }
 }

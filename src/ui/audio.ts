@@ -35,10 +35,12 @@ export function createSoundPlayer(enabled: () => boolean) {
       // Audio is optional; every cue is also shown on screen.
     }
   }
-  function play(kind: "ok" | "piece" | "escape" = "ok") {
+  function play(kind: "ok" | "piece" | "escape" | "retry" = "ok") {
     if (!enabled()) return;
     if (kind === "ok")
       void new Audio(asset("assets/chime.wav")).play().catch(() => {});
+    // Two soft low notes: try again, never a harsh buzzer.
+    if (kind === "retry") notes([329.63, 293.66], 0.14);
     // A friendship piece rises; escaping plays a short bright fanfare.
     if (kind === "piece") notes([523.25, 659.25, 783.99], 0.11);
     if (kind === "escape")

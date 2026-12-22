@@ -3,6 +3,7 @@ import type { ViewContext } from "./views";
 import { button as b, esc } from "./helpers";
 import {
   DEFAULT_LESSON,
+  LESSON_FLOW,
   ROLES,
   PLEDGES,
   roleAssignments,
@@ -13,7 +14,9 @@ import { EPISODES, episode } from "../content/episodes";
 import { PLAIN_TIPS } from "../content/plain";
 import { REFLECTIONS } from "../content/data";
 
-export function lessonSetup(c: ViewContext, compact = false) {
+/** The start screen shows "quick" (grade, length) first and folds "more"; without a part it is one full form. */
+export function lessonSetup(c: ViewContext, part?: "quick" | "more") {
+  const compact = !!part;
   const o = c.lessonDraft ?? DEFAULT_LESSON;
   const gradeField = `<fieldset><legend>${compact ? "몇 학년인가요?" : "난이도"}</legend>${b(compact ? "3·4학년 · 차근차근" : "쉬움 · 차근차근", "lesson", "grade:guided", `aria-pressed="${o.grade === "guided"}"`)}${b(compact ? "5·6학년 · 스스로" : "기본 · 스스로", "lesson", "grade:standard", `aria-pressed="${o.grade === "standard"}"`)}</fieldset>`;
   const minutesField = `<fieldset><legend>${compact ? "몇 분 수업인가요?" : "수업 시간"}</legend>${[15, 25, 40].map((n) => b(`${n}분`, "lesson", `minutes:${n}`, `aria-pressed="${o.minutes === n}"`)).join("")}<p>${o.minutes === 15 ? "필수 퍼즐에 집중해요. 추가 단서는 숨겨요." : o.minutes === 40 ? "추가 단서와 역할 설명, 실천 약속까지 충분히 나눠요." : "필수 퍼즐과 원하는 추가 단서를 찾아요."}</p></fieldset>`;
@@ -32,10 +35,11 @@ export function lessonSetup(c: ViewContext, compact = false) {
       "",
     )}<p>${episode(o.episode).intro}</p></fieldset><p class="muted">차근차근·협동·추가 에피소드·변형·수업 파일은 연습 활동이에요. 점수는 학생 평가에 쓰지 않아요.</p>${b("기본 공식 규칙으로 맞추기", "lesson", "official")}`;
   const html = `<section class="surface lesson-settings"><h2>우리 수업에 맞춰요</h2><p>학년과 시간, 모둠 활동을 골라요. 설정은 새 게임부터 적용돼요.</p>${gradeField}${minutesField}${rest}</section>`;
-  // The setup screen asks only grade and lesson length up front; everything else stays folded.
-  return compact
-    ? `<section class="surface lesson-settings quick-lesson"><h2>우리 반에 맞춰요</h2>${gradeField}${minutesField}</section><details class="surface lesson-options optional-controls" data-disclosure="lesson-settings"><summary>더 자세히 · 협동·이야기 선택 · ${episode(o.episode).label}</summary><section class="surface lesson-settings">${rest}</section></details>`
-    : html;
+  if (part === "quick")
+    return `<section class="surface lesson-settings quick-lesson"><h2>우리 반에 맞춰요</h2>${gradeField}${minutesField}</section>`;
+  if (part === "more")
+    return `<details class="surface lesson-options optional-controls" data-disclosure="lesson-settings"><summary>더 자세히 · 협동·이야기 선택 · ${episode(o.episode).label}</summary><section class="surface lesson-settings">${rest}</section></details>`;
+  return html;
 }
 export function teamSummary(c: ViewContext) {
   if (!c.learning || !c.state) return "";
@@ -182,12 +186,7 @@ export function lessonMaterialsDocument(e: Experience) {
   const room = episode(e.options.episode).room;
   const minutes = e.options.minutes;
   // The printed flow follows the chosen lesson length; 15 minutes keeps only the essentials.
-  const [intro, play, look, wrap] =
-    minutes === 15
-      ? [2, 11, 2, 0]
-      : minutes === 25
-        ? [3, 17, 3, 2]
-        : [5, 25, 5, 5];
+  const [intro, play, look, wrap] = LESSON_FLOW[minutes];
   const flow = [
     [
       `도입 · ${intro}분`,

@@ -103,7 +103,7 @@
 }
 @media (max-width: 640px) {
   .fullscreen-toggle {
-    font-size: 12px;
+    font-size: 14px;
     min-width: 78px;
     padding: 5px 8px;
   }
@@ -113,7 +113,7 @@
     gap: 6px;
   }
   .escape-stats > span {
-    font-size: 12px;
+    font-size: 14px;
   }
   .escape-hud {
     gap: 10px;
@@ -128,7 +128,7 @@
     gap: 5px;
   }
   .adventure-controls > button {
-    font-size: 12px;
+    font-size: 14px;
     padding: 7px 9px;
   }
   .with-3d-room .tiny-fragments {

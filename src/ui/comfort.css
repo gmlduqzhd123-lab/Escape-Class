@@ -1,0 +1,385 @@
+/* One header row above a puzzle, readable sizes, and gentle feedback. */
+.eyebrow {
+  font-size: 14px;
+}
+#app .device-fill .escape-stage {
+  padding: 0 clamp(12px, 1.5vw, 22px) 12px;
+}
+#app.has-device-panel .escape-play.device-fill {
+  padding-top: 8px;
+}
+#app .device-fill .zoom-top {
+  position: sticky;
+  top: 0;
+  z-index: 7;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 60px;
+  padding: 6px 0;
+  background: var(--paper);
+}
+#app .device-fill .zoom-top h2 {
+  margin: 0;
+  font-size: 22px;
+}
+#app .device-fill .device-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.device-tools button {
+  margin: 0;
+}
+.device-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.device-score {
+  color: #806020;
+  font-weight: 800;
+}
+#app .device-fill .panel-pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 48px;
+  min-height: 48px;
+  padding: 8px;
+}
+#app .device-fill .goal-bar {
+  margin: 8px 0 0;
+  padding: 2px 12px;
+  min-height: 44px;
+  font-size: 16px;
+}
+#app .device-fill .goal-bar .goal-target {
+  min-height: 44px;
+  padding: 2px 0;
+}
+/* The stage is already a card; a second frame only pushed the puzzle down. */
+#app .device-fill .zoom-device {
+  margin: 0;
+  padding: 14px clamp(0px, 1vw, 12px);
+  border: 0;
+  background: none;
+}
+#app .device-fill .guided-help {
+  margin: 0 0 10px;
+  padding: 8px 14px;
+  line-height: 1.6;
+}
+#app .device-fill .device-tabs {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+}
+#app .device-fill .device-heading h3 {
+  margin-bottom: 2px;
+  font-size: 21px;
+}
+#app .device-fill .device-heading p {
+  margin: 0 0 10px;
+  line-height: 1.6;
+}
+#app .device-fill .device-scroll-cue:not([hidden]) {
+  position: sticky;
+  bottom: 10px;
+  z-index: 6;
+  align-self: center;
+  /* Takes no room of its own, so appearing never moves the puzzle. */
+  height: 32px;
+  margin: -32px 0 0;
+  padding: 0 14px;
+  border-radius: 16px;
+  color: #fff;
+  background: #234c42;
+  font-size: 14px;
+  line-height: 32px;
+  pointer-events: none;
+}
+
+/* On every size, feedback sits in the header row instead of over the puzzle. */
+#app.has-device-panel > #toast {
+  display: none;
+}
+#app .device-fill .zoom-top > .inline-feedback:not([hidden]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 6px 12px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* Whose turn it is to touch the device. */
+#app .turn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-width: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid #c3a95a;
+  border-radius: 15px;
+  color: #4b3d12;
+  background: #fff6d8;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* A calm offer of help, never a popup that blocks the puzzle. */
+.hint-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 8px 0 0;
+  padding: 6px 12px;
+  border: 2px solid #aa8d3f;
+  border-radius: 16px;
+  color: #3f3510;
+  background: #fff4c6;
+  font-size: 16px;
+}
+#app .hint-nudge button {
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 16px;
+}
+#app .device-fill .hint-nudge {
+  position: sticky;
+  top: 66px;
+  z-index: 6;
+}
+#app .room-fill .hint-nudge {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: 78px;
+  width: max-content;
+  max-width: calc(100% - 150px);
+  margin: 0;
+  transform: translateX(-50%);
+  box-shadow: 0 3px 16px #2a3c2d30;
+}
+#app .room-fill .hint-nudge ~ .explore-selected {
+  bottom: 146px;
+}
+
+/* Wrong places carry a word or ✕ as well as the colour. */
+#app :is(.memo-slot, .fragment-home).is-wrong {
+  border: 2px dashed #a5472f;
+  background: #fdeee8;
+  opacity: 1;
+}
+#app :is(.memo-slot, .fragment-home).is-wrong small:last-child {
+  color: #8c3620;
+  font-weight: 750;
+}
+.code-slot.is-wrong {
+  border: 2px dashed #ffc2ae;
+}
+.code-slot.is-wrong small {
+  color: #ffd9cc;
+}
+
+/* The new piece settles into its place in the row. */
+.just-found {
+  position: relative;
+  z-index: 9;
+  border-radius: 6px;
+  background: #ffe9a3;
+  animation: piece-home 0.9s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+@keyframes piece-home {
+  from {
+    transform: translate(-30vw, 40vh) scale(4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .just-found {
+    animation: none;
+  }
+}
+
+/* Start screens: the next step first, everything optional folded. */
+.comfort-options,
+.how-to {
+  margin: 16px 0;
+  padding: 10px 20px;
+}
+.quick-lesson > h2 {
+  margin-bottom: 4px;
+}
+@media (min-width: 700px) {
+  .quick-lesson {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+  .quick-lesson > h2 {
+    grid-column: 1 / -1;
+  }
+}
+/* Laptops: choices and the next step fit one screen. */
+@media (max-height: 820px) {
+  #app.has-start-screen:has(.setup-screen, .intro-screen) .site-header {
+    min-height: 0;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  #app :is(.setup-screen, .intro-screen) {
+    margin-top: 16px;
+  }
+  #app :is(.setup-screen, .intro-screen) h1 {
+    margin: 4px 0 8px;
+    font-size: 30px;
+  }
+  #app :is(.setup-screen, .intro-screen) > p,
+  #app .setup-screen .back-link {
+    margin: 6px 0;
+  }
+  #app :is(.setup-screen, .intro-screen) .surface {
+    margin: 12px 0;
+    padding: 14px 20px;
+  }
+  #app .intro-screen .surface > p {
+    margin: 4px 0;
+  }
+  #app .intro-screen .story-characters {
+    margin: 8px 0;
+  }
+  #app .intro-screen .story-characters svg {
+    width: 52px;
+    height: 52px;
+  }
+  #app .quick-lesson fieldset {
+    margin: 8px 0;
+  }
+}
+
+/* Large text. The 3D canvas keeps its scale so taps still land correctly. */
+#app.large-text
+  :is(
+    .device-fill .zoom-device,
+    .device-fill .escape-bottom,
+    .goal-bar,
+    .explore-hud,
+    .explore-dock,
+    .hint-nudge,
+    .setup-screen,
+    .intro-screen,
+    .result-main,
+    #game-dialog > *
+  ) {
+  zoom: 1.18;
+}
+#app.large-text .device-fill .device-heading p,
+#app.large-text .toast {
+  font-size: 19px;
+}
+#app.large-text .classroom-object-label {
+  font-size: 18px;
+}
+#app.large-text .classroom-move-label {
+  font-size: 16px;
+}
+#app.large-text .explore-selected {
+  bottom: 92px;
+  font-size: 17px;
+}
+
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1000px) {
+  #app .device-fill .zoom-top {
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-height: 52px;
+    padding: 2px 0;
+  }
+  #app.has-device-panel .escape-play.device-fill {
+    padding-top: 2px;
+  }
+  #app .device-fill .zoom-top h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 18px;
+  }
+  .device-stats,
+  .device-fill .turn-word,
+  .device-fill .goal-hint svg {
+    display: none;
+  }
+  #app .device-fill .device-tools {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+  /* Feedback takes the title's place for a moment; nothing moves. */
+  #app .device-fill .zoom-top > .inline-feedback:not([hidden]) {
+    order: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px 8px;
+  }
+  #app .device-fill .zoom-top:has(> .inline-feedback:not([hidden])) h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  #app .device-fill .goal-bar {
+    margin-top: 4px;
+  }
+  #app .device-fill .zoom-device {
+    padding: 8px 0;
+  }
+  #app .device-fill .guided-help {
+    padding: 5px 12px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  /* Tight screens: the picked-up tip or tab already says what to do. */
+  #app .device-fill .device-heading h3 {
+    font-size: 19px;
+  }
+  /* The tab and the tip above already name the task. */
+  #app .device-fill .device-tabs ~ .device-heading h3,
+  #app .device-fill .guided-help ~ .device-heading p {
+    display: none;
+  }
+  #app .device-fill .hint-nudge {
+    top: 54px;
+    flex-wrap: nowrap;
+  }
+  #app .device-fill .device-heading p {
+    margin-bottom: 6px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  #app .device-fill .device-tabs {
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+  }
+  #app .room-fill .hint-nudge {
+    bottom: 74px;
+  }
+  #app .setup-screen .comfort-options,
+  #app .intro-screen .how-to {
+    padding: 4px 12px;
+  }
+}
+@media (max-width: 700px) {
+  .explore-hud .turn-word {
+    display: none;
+  }
+}

@@ -98,8 +98,9 @@ test("student setup asks grade and lesson length up front while other choices st
     minutes: 15,
     episode: "library",
   };
-  const html = lessonSetup(c, true);
-  const [quick, folded] = html.split("<details");
+  const quick = lessonSetup(c, "quick");
+  const folded = lessonSetup(c, "more");
+  const html = quick + folded;
   // Grade and length are visible, with the current choice pressed.
   assert.match(quick, /몇 학년인가요\?/);
   assert.match(quick, /data-value="grade:guided"[^>]*aria-pressed="true"/);
