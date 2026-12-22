@@ -1032,6 +1032,8 @@ try {
       "lesson files rename objects on screen and in the 3D room; mid-lesson progress card",
     );
   }
+  // The menu no longer offers the rankings; the page itself stays reachable.
+  await expect(page.locator('a[href="#/rankings"]')).toHaveCount(0);
   await page.goto(base + "#/rankings");
   await page
     .getByRole("heading", { name: "아직 공식 기록이 없어요" })
