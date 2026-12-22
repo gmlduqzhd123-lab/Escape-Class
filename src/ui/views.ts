@@ -91,7 +91,7 @@ export interface ViewContext {
   loadError: boolean;
 }
 export function header(c: ViewContext) {
-  return `<header class="site-header"><a class="brand" href="#/" aria-label="교실 탈출 시작 화면">${icon("key", 30)}<span>교실 탈출<small>함께 풀면, 문이 열려요</small></span></a><nav aria-label="주 메뉴"><a href="#/teacher">수업 안내</a><a href="#/rankings">공식 학교 순위 ${icon("arrow", 18)}</a></nav><div class="ys-key"><button type="button" class="ys-chip" data-ys-install>📲 <span class="ys-wide">앱 </span>설치</button><button type="button" class="ys-chip" data-qr aria-label="QR 코드로 접속">📱 QR</button></div></header>`;
+  return `<header class="site-header"><a class="brand" href="#/" aria-label="교실 탈출 시작 화면">${icon("key", 30)}<span>교실 탈출<small>함께 풀면, 문이 열려요</small></span></a><nav aria-label="주 메뉴"><a href="#/teacher">수업 안내</a></nav><div class="ys-key"><button type="button" class="ys-chip" data-ys-install>📲 <span class="ys-wide">앱 </span>설치</button><button type="button" class="ys-chip" data-qr aria-label="QR 코드로 접속">📱 QR</button></div></header>`;
 }
 export function footer() {
   return `<footer class="site-footer"><span>교실 탈출 · 친구사랑 협동 챌린지</span><a href="#/teacher">개인정보·저장 안내</a><a href="#/tools/results">결과 파일 집계</a><p class="ys-credit">© 2026 엽쌤. All rights reserved. · <a href="https://gmlduqzhd123-lab.github.io/YScode/" target="_blank" rel="noopener">엽쌤의 다른 앱 보기 →</a></p></footer>`;
