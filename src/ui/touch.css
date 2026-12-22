@@ -14,14 +14,14 @@
     -webkit-touch-callout: none;
   }
   .escape-play .classroom-object-next {
-    font-size: 12px;
+    font-size: 14px;
   }
   .escape-play .classroom-move-label {
     font-size: 14px;
     min-height: 54px;
   }
   .escape-play .classroom-move-label small {
-    font-size: 12px;
+    font-size: 14px;
   }
   .escape-play .classroom-3d-controls button {
     font-size: 16px;
@@ -39,7 +39,7 @@
     font-size: 14px;
   }
   .escape-play .classroom-3d-instruction {
-    font-size: 13px;
+    font-size: 14px;
   }
   .escape-play .goal-destination {
     font-size: 14px;
@@ -52,10 +52,10 @@
     font-size: 14px;
   }
   .escape-play .pocket-item.equipped small {
-    font-size: 12px;
+    font-size: 14px;
   }
   .escape-play .tray-label {
-    font-size: 13px;
+    font-size: 14px;
   }
   .escape-play .empty-pocket {
     font-size: 14px;
@@ -95,10 +95,10 @@
   }
   .escape-play .route-grid .tile small,
   .escape-play .step-number {
-    font-size: 12px;
+    font-size: 14px;
   }
   .escape-play .friends span {
-    font-size: 13px;
+    font-size: 14px;
   }
   .escape-play .zoom-device .keypad button {
     min-height: 52px;
@@ -138,7 +138,7 @@
     gap: 5px;
   }
   .escape-play .escape-stats > span {
-    font-size: 13px;
+    font-size: 14px;
   }
   .escape-play .escape-hud {
     flex-wrap: wrap;
@@ -181,7 +181,7 @@
     gap: 7px;
   }
   .escape-play .escape-stats > span {
-    font-size: 13px;
+    font-size: 14px;
   }
   .escape-play .escape-stats > span:nth-child(2) {
     display: none;
@@ -296,7 +296,7 @@
     width: 20px;
   }
   .with-3d-room .pocket-item > span {
-    font-size: 13px;
+    font-size: 14px;
   }
   .with-3d-room .pocket-item.equipped small {
     display: none;
@@ -320,7 +320,7 @@
     top: 6px;
     left: 6px;
     padding: 5px 9px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .escape-play:not(.with-3d-room) {
     margin: 0 auto;

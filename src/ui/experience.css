@@ -27,7 +27,7 @@
   margin: 0;
 }
 .escape-hud .eyebrow {
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 3px;
 }
 .escape-stats {
@@ -100,7 +100,7 @@
   bottom: -27px;
   transition: opacity 0.15s;
   pointer-events: none;
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
   max-width: none;
 }
@@ -125,7 +125,7 @@
   display: flex;
   justify-content: center;
   gap: 25px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 12px;
 }
@@ -167,7 +167,7 @@
   box-shadow: 0 -8px 20px #f8f6ee;
 }
 .tray-label {
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
   writing-mode: vertical-rl;
   letter-spacing: 0.15em;
@@ -202,7 +202,7 @@
 .pocket-item.equipped small {
   display: block;
   flex-basis: 100%;
-  font-size: 10px;
+  font-size: 14px;
 }
 .adventure-controls {
   display: flex;
@@ -405,7 +405,7 @@
   min-height: 44px;
   width: 100%;
   margin: 0 !important;
-  font-size: 13px;
+  font-size: 14px;
   background: #f7efda;
 }
 .clue-card.held {
@@ -476,7 +476,7 @@
   position: absolute;
   top: 2px;
   left: 4px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .covered-cell {
   color: #8d957f;
@@ -552,7 +552,7 @@
   position: absolute;
   bottom: 4px;
   right: 5px;
-  font-size: 10px;
+  font-size: 14px;
   z-index: 3;
   color: #6f774e;
 }
@@ -617,7 +617,7 @@
   stroke-linecap: round;
 }
 .wire span {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
   white-space: normal;
 }
@@ -693,7 +693,7 @@
   color: #8b9e6a;
 }
 .map-room > small {
-  font-size: 11px;
+  font-size: 14px;
 }
 .school-map .map-room:nth-child(1) {
   grid-column: 1;
@@ -783,14 +783,14 @@
   margin: 0;
 }
 .fragment-home small {
-  font-size: 10px;
+  font-size: 14px;
 }
 .fragment-home strong {
   font-size: 16px;
 }
 .fragment-home .piece-mark {
   margin: 10px 0;
-  font-size: 12px;
+  font-size: 14px;
   transition: transform 0.2s;
 }
 .empty-piece {
@@ -811,7 +811,7 @@
 }
 .treasure-map > span {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   color: #6f5c2c;
 }
 .treasure-map strong {
@@ -946,7 +946,7 @@
 }
 .object-picker button small {
   color: #5f7250;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
 }
 .object-picker .next-object {
@@ -995,11 +995,11 @@
     font-size: 22px;
   }
   .escape-hud .eyebrow {
-    font-size: 10px;
+    font-size: 14px;
   }
   .escape-stats {
     gap: 8px;
-    font-size: 11px;
+    font-size: 14px;
   }
   .escape-stats > span:nth-child(2) {
     display: none;
@@ -1022,7 +1022,7 @@
     width: 18px;
   }
   .goal-hint {
-    font-size: 13px;
+    font-size: 14px;
     padding: 8px;
     gap: 3px;
   }
@@ -1034,7 +1034,7 @@
     border-radius: 14px;
   }
   .escape-stage > .scene-caption {
-    font-size: 11px;
+    font-size: 14px;
     line-height: 1.5;
   }
   .escape-stage > .scene-caption > span:last-child {
@@ -1053,7 +1053,7 @@
     display: none;
   }
   .room-legend {
-    font-size: 12px;
+    font-size: 14px;
     margin-top: 10px;
     gap: 18px;
   }
@@ -1066,11 +1066,11 @@
     gap: 7px;
   }
   .tray-label {
-    font-size: 11px;
+    font-size: 14px;
     padding: 0 2px;
   }
   .empty-pocket {
-    font-size: 13px;
+    font-size: 14px;
   }
   .pocket-item {
     padding: 7px 8px;
@@ -1083,10 +1083,10 @@
     width: 22px;
   }
   .pocket-item > span {
-    font-size: 12px;
+    font-size: 14px;
   }
   .pocket-item.equipped small {
-    font-size: 9px;
+    font-size: 14px;
     line-height: 1.3;
   }
   .adventure-controls {
@@ -1094,7 +1094,7 @@
     margin-top: 6px;
   }
   .adventure-controls button {
-    font-size: 13px;
+    font-size: 14px;
     padding: 8px 10px;
   }
   .adventure-controls button > svg {
@@ -1115,7 +1115,7 @@
     text-align: right;
   }
   .back-room {
-    font-size: 13px;
+    font-size: 14px;
     padding: 9px 10px;
   }
   .zoom-vignette {
@@ -1143,7 +1143,7 @@
     padding-bottom: 12px;
   }
   .device-tabs button {
-    font-size: 13px;
+    font-size: 14px;
     padding: 9px 5px;
   }
   .memo-board {
@@ -1156,14 +1156,14 @@
   }
   .memo-slot {
     min-height: 92px;
-    font-size: 13px;
+    font-size: 14px;
     padding: 8px 3px;
   }
   .memo-slot .connector {
     font-size: 16px;
   }
   .memo-slot strong {
-    font-size: 12px;
+    font-size: 14px;
   }
   .compact-cards {
     grid-template-columns: 1fr 1fr;
@@ -1181,7 +1181,7 @@
     line-height: 1.65;
   }
   .flip-card {
-    font-size: 12px;
+    font-size: 14px;
     padding: 6px;
   }
   .paper-note {
@@ -1198,14 +1198,14 @@
     gap: 15px;
   }
   .lens-indicator span:last-child {
-    font-size: 13px;
+    font-size: 14px;
   }
   .cipher-grid > span {
     min-height: 61px;
     font-size: 29px;
   }
   .cipher-grid small {
-    font-size: 10px;
+    font-size: 14px;
   }
   .lens-placeholder {
     padding: 14px;
@@ -1230,7 +1230,7 @@
     font-size: 25px;
   }
   .route-grid .tile small {
-    font-size: 9px;
+    font-size: 14px;
   }
   .route-board {
     margin: 13px 0;
@@ -1242,7 +1242,7 @@
     gap: 3px;
   }
   .friends span {
-    font-size: 10px;
+    font-size: 14px;
   }
   .friends svg {
     width: 27px;
@@ -1252,7 +1252,7 @@
     margin: 12px 0;
   }
   .path-actions button {
-    font-size: 13px;
+    font-size: 14px;
     padding: 8px;
     min-height: 44px;
   }
@@ -1268,7 +1268,7 @@
     grid-template-columns: 1fr 0.8fr 1fr 0.8fr 1fr;
   }
   .network-person {
-    font-size: 12px;
+    font-size: 14px;
     gap: 4px;
   }
   .network-person svg {
@@ -1278,20 +1278,20 @@
     min-height: 70px;
   }
   .wire span {
-    font-size: 10px;
+    font-size: 14px;
   }
   .help-first {
     grid-template-columns: 1fr 1fr 1fr;
   }
   .help-branches > div {
-    font-size: 11px;
+    font-size: 14px;
     gap: 5px;
   }
   .help-branches strong {
-    font-size: 12px;
+    font-size: 14px;
   }
   .help-branches .wire span {
-    font-size: 10px;
+    font-size: 14px;
   }
   .school-map {
     padding: 10px;
@@ -1307,10 +1307,10 @@
     padding: 8px 2px;
   }
   .map-room strong {
-    font-size: 13px;
+    font-size: 14px;
   }
   .map-room > small {
-    font-size: 10px;
+    font-size: 14px;
   }
   .npc-dialog {
     padding: 15px 12px;
@@ -1335,18 +1335,18 @@
     gap: 4px;
   }
   .fragment-home small {
-    font-size: 9px;
+    font-size: 14px;
   }
   .fragment-home strong {
-    font-size: 12px;
+    font-size: 14px;
     word-break: keep-all;
   }
   .fragment-home .piece-mark {
-    font-size: 10px;
+    font-size: 14px;
     margin: 12px 0;
   }
   .physical-fragments .fragment-home > small:last-child {
-    font-size: 8px;
+    font-size: 14px;
   }
   .fragment-pool {
     gap: 5px;
@@ -1438,7 +1438,7 @@
 }
 
 .device-scroll-cue {
-  font-size: 12px;
+  font-size: 14px;
   text-align: center;
   color: #687a59;
   margin: 8px 0 0;
@@ -1481,7 +1481,7 @@
   line-height: 1.45;
 }
 .goal-destination {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: #365c32;
   background: #f9fbf1;
@@ -1544,7 +1544,7 @@
   color: #8b513e;
 }
 .memo-slot small {
-  font-size: 12px;
+  font-size: 14px;
 }
 .lens-controls {
   text-align: center;
@@ -1649,10 +1649,10 @@
   margin: 20px auto;
 }
 .fragment-pool button small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .physical-fragments .fragment-home > small:last-child {
-  font-size: 12px;
+  font-size: 14px;
 }
 .physical-fragments .fragment-home .piece-mark {
   margin: 8px 0;
@@ -1682,7 +1682,7 @@
     min-height: 112px;
   }
   .memo-slot small {
-    font-size: 11px;
+    font-size: 14px;
   }
   .join-marks {
     font-size: 21px;
@@ -1692,7 +1692,7 @@
     padding: 10px;
   }
   .window-reading span {
-    font-size: 13px;
+    font-size: 14px;
     gap: 5px;
   }
   .assembly-order {
@@ -1700,25 +1700,25 @@
     padding: 12px 8px;
   }
   .physical-fragments .fragment-home > small:last-child {
-    font-size: 11px;
+    font-size: 14px;
   }
   .wire span {
-    font-size: 12px;
+    font-size: 14px;
   }
   .network-person {
-    font-size: 12px;
+    font-size: 14px;
   }
   .help-branches .wire span {
-    font-size: 12px;
+    font-size: 14px;
   }
   .route-grid .tile small {
-    font-size: 10px;
+    font-size: 14px;
   }
   .symbol-legend {
     gap: 9px;
   }
   .symbol-legend span {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 
@@ -1738,7 +1738,7 @@
   border-radius: 8px;
 }
 .code-slot small {
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0;
   color: #c9d8c4;
 }

@@ -166,7 +166,7 @@
   height: 20px;
   border-radius: 50%;
   background: #e1ead6;
-  font-size: 12px;
+  font-size: 14px;
 }
 .menu-symbol {
   font-size: 21px;
@@ -258,7 +258,7 @@
   top: 72px;
   left: 12px;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: 14px;
   background: #fffef4da;
 }
 #app .room-fill .classroom-3d-moving {
@@ -308,7 +308,7 @@
     display: none;
   }
   .explore-progress {
-    font-size: 13px;
+    font-size: 14px;
   }
   #app .room-fill .classroom-3d-controls .classroom-turn {
     bottom: 84px;

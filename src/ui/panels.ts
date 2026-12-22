@@ -51,19 +51,23 @@ function p1(s: Progress, c: ViewContext) {
  ]
    .map((i) => {
      const card = CLUES.find((x) => x.id === p.order[i]);
+     const wrong =
+       p.order.length === 3 &&
+       !d &&
+       p.order[i] !== ["P1-C1", "P1-C3", "P1-C5"][i];
      return b(
        card
-         ? `<strong>${card.short}</strong><span class="connector">${card.symbol}</span><small>${guided ? "✓ 놓았어요" : "× 빼기"}</small>`
+         ? `<strong>${card.short}</strong><span class="connector">${card.symbol}</span><small>${guided ? "✓ 놓았어요" : wrong ? "✕ 빼고 다시" : "× 빼기"}</small>`
          : `<small>${i + 1}번째</small><span>＋</span>`,
        "memo-remove",
        String(i),
-       `class="memo-slot" aria-label="${i + 1}번째 메모${card ? " " + card.short + (guided ? " 완료" : " 빼기") : " 빈칸"}" ${disabled(d || !card || guided)}`,
+       `class="memo-slot${wrong ? " is-wrong" : ""}" aria-label="${i + 1}번째 메모${card ? " " + card.short + (guided ? " 완료" : wrong ? " 맞지 않아요 · 빼기" : " 빼기") : " 빈칸"}" ${disabled(d || !card || guided)}`,
      );
    })
    .join("")}</div>
  ${
    !d
-     ? `<p class="device-feedback ${p.order.length === 3 && !correct ? "needs-fix" : ""}" role="status">${p.order.length === 3 && !correct ? "기호가 이어지지 않아요. 위 메모를 눌러 빼고 다시 골라요." : `메모 ${p.order.length}/3 · 메모를 누르면 다음 빈칸에 놓여요.`}</p><div class="clue-cards compact-cards">${orderCards(
+     ? `<p class="device-feedback ${p.order.length === 3 && !correct ? "needs-fix" : ""}" role="status">${p.order.length === 3 && !correct ? "기호가 이어지지 않아요. ✕ 표시 메모를 빼고 다시 골라요." : `메모 ${p.order.length}/3 · 메모를 누르면 다음 빈칸에 놓여요.`}</p><div class="clue-cards compact-cards">${orderCards(
          CLUES.filter(
            (card) =>
              s.discoveredClueIds.includes(card.id) &&
@@ -115,7 +119,7 @@ function p2(s: Progress, c: ViewContext) {
  )}</div>
  <div class="lens-controls">${p.lensUsed ? b("↻ 렌즈 돌리기", "lens-rotate", "", 'class="primary" ' + disabled(d)) : owned ? b("◎ 렌즈 올리기", "place-lens", "O04", 'class="primary"') : ""}</div>
  ${ready ? `<div class="window-reading" aria-label="렌즈에 보이는 세 숫자">${[7, 1, 3].map((n, i) => `<span>창 ${i + 1}<strong>${digit(c.learning, n)}</strong></span>`).join("")}</div>` : '<p class="notice">렌즈의 ▲ 표시가 위를 향하면 숫자를 누를 수 있어요.</p>'}
- <div class="code-entry">${codeSlots(displayCode(c.learning, p.code), ready)}<div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "지우기", 0].map((n) => b(String(n), "code", String(n), disabled(d || !ready))).join("")}</div></div>`;
+ <div class="code-entry">${codeSlots(displayCode(c.learning, p.code), ready, d ? "" : [7, 1, 3].map((n) => digit(c.learning, n)).join(""))}<div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "지우기", 0].map((n) => b(String(n), "code", String(n), disabled(d || !ready))).join("")}</div></div>`;
   });
 }
 function p3(s: Progress, c: ViewContext) {
@@ -209,29 +213,33 @@ function final(s: Progress, c: ViewContext) {
  <div class="fragment-slots physical-fragments">${[0, 1, 2, 3, 4]
    .map((i) => {
      const id = p.order[i],
-       n = Number(id?.slice(1)) - 1;
+       n = Number(id?.slice(1)) - 1,
+       wrong = p.order.length === 5 && !s.finalCombined && n !== i;
      return b(
-       `<small>${i + 1}번째</small>${id ? `<span class="piece-mark">◆</span><strong>${FRAGMENTS[n]}</strong><small>× 빼기</small>` : '<span class="empty-piece">＋</span>'}`,
+       `<small>${i + 1}번째</small>${id ? `<span class="piece-mark">◆</span><strong>${FRAGMENTS[n]}</strong><small>${wrong ? "✕ 빼고 다시" : "× 빼기"}</small>` : '<span class="empty-piece">＋</span>'}`,
        "fragment-remove",
        String(i),
-       `class="fragment-home" aria-label="${i + 1}번째 조각${id ? " " + FRAGMENTS[n] + " 빼기" : " 빈칸"}" ${disabled(s.finalCombined || !id)}`,
+       `class="fragment-home${wrong ? " is-wrong" : ""}" aria-label="${i + 1}번째 조각${id ? " " + FRAGMENTS[n] + (wrong ? " 맞지 않아요 · 빼기" : " 빼기") : " 빈칸"}" ${disabled(s.finalCombined || !id)}`,
      );
    })
    .join("")}</div>
- ${!s.finalCombined ? `<p class="device-feedback" role="status">${p.order.length === 5 ? "순서가 맞지 않아요. 위 조각을 눌러 빼고 다시 골라요." : `조각 ${p.order.length}/5 · 아래 조각을 누르면 다음 빈칸에 놓여요.`}</p><div class="fragment-pool">${FRAGMENTS.map((name, i) => (!p.order.includes(`F${i + 1}`) ? b(`<span class="piece-mark">◆</span><strong>${name}</strong><small>＋ 놓기</small>`, "fragment-pick", `F${i + 1}`, `aria-label="${name} 조각 놓기" ${disabled(p.order.length === 5)}`) : "")).join("")}</div>${p.order.length ? b("모두 빼고 다시 고르기", "fragment-reset") : ""}` : ""}`;
+ ${!s.finalCombined ? `<p class="device-feedback" role="status">${p.order.length === 5 ? "순서가 맞지 않아요. ✕ 표시 조각을 빼고 다시 골라요." : `조각 ${p.order.length}/5 · 아래 조각을 누르면 다음 빈칸에 놓여요.`}</p><div class="fragment-pool">${FRAGMENTS.map((name, i) => (!p.order.includes(`F${i + 1}`) ? b(`<span class="piece-mark">◆</span><strong>${name}</strong><small>＋ 놓기</small>`, "fragment-pick", `F${i + 1}`, `aria-label="${name} 조각 놓기" ${disabled(p.order.length === 5)}`) : "")).join("")}</div>${p.order.length ? b("모두 빼고 다시 고르기", "fragment-reset") : ""}` : ""}`;
 }
 function bonus(s: Progress, id: string, title: string, content: string) {
   return `${head(title, "장치의 기호를 살펴보고 직접 눌러 보세요.")}${s.foundBonusIds.includes(id as any) ? '<div class="opened-device">✓ 추가 단서를 찾았어요 · 5점</div>' : content}`;
 }
 /** The lens code as three labelled windows; the next one to fill is marked. */
-function codeSlots(code: string, ready: boolean) {
+function codeSlots(code: string, ready: boolean, answer: string) {
   const next = ready && code.length < 3 ? code.length : -1;
+  // Marks windows to reread once all three are in; the marks clear with the next digit.
+  const wrong = (i: number) =>
+    !!answer && code.length === 3 && code[i] !== answer[i];
   return `<div class="code-display code-slots" aria-live="polite" aria-label="입력한 숫자 ${code ? [...code].join(" ") : "없음"}">${[
     0, 1, 2,
   ]
     .map(
       (i) =>
-        `<span class="code-slot${i === next ? " is-next" : ""}"${i === next ? ' aria-current="step"' : ""}><small>창 ${i + 1}</small><strong>${esc(code[i] ?? "_")}</strong></span>`,
+        `<span class="code-slot${i === next ? " is-next" : ""}${wrong(i) ? " is-wrong" : ""}"${i === next ? ' aria-current="step"' : ""}><small>창 ${i + 1}${wrong(i) ? " ✕" : ""}</small><strong>${esc(code[i] ?? "_")}</strong></span>`,
     )
     .join("")}</div>`;
 }

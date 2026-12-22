@@ -19,6 +19,8 @@ import "./ui/exploration.css";
 import "./ui/phone-landscape.css";
 import "./ui/advancement.css";
 import "./ui/clarity.css";
+import "./ui/comfort.css";
+import { createWakeLock, WAKE_IDLE_MS } from "./ui/wakelock";
 import { useEasyMode } from "./game/guidance";
 import { EASY_LESSON, lessonForRound } from "./game/learning";
 import {
@@ -43,6 +45,7 @@ import {
   isPracticeLesson,
   progressMarker,
   roleAssignments,
+  closingTimeMs,
   shouldSuggestHint,
   type LessonOptions,
 } from "./game/learning";
@@ -144,6 +147,7 @@ try {
 } catch {}
 // A per-device preference, kept outside the validated save so old saves stay compatible.
 const readAloudKey = `classroom-escape:${deploymentBase()}:read-aloud:v1`;
+const largeTextKey = `classroom-escape:${deploymentBase()}:large-text:v1`;
 const plainWordsKey = `classroom-escape:${deploymentBase()}:plain-words:v1`;
 function preference(key: string) {
   try {
@@ -174,6 +178,8 @@ const c: ViewContext = {
   sceneMode: "3d",
   readAloud: preference(readAloudKey),
   plainWords: preference(plainWordsKey),
+  largeText: preference(largeTextKey),
+  justFound: null,
   speech: speechAvailable(),
   sceneFailed: false,
   immersive: false,
@@ -224,6 +230,13 @@ const phonePortrait = matchMedia(
   "(max-width: 600px) and (orientation: portrait), (max-width: 1024px) and (orientation: portrait) and (any-pointer: coarse)",
 );
 const hintClock = createHintClock();
+const wakeLock = createWakeLock(
+  "wakeLock" in navigator ? navigator.wakeLock : undefined,
+);
+let lastTouch = performance.now();
+for (const type of ["pointerdown", "keydown"])
+  window.addEventListener(type, () => (lastTouch = performance.now()), true);
+let closingDue = false;
 let mistakes = 0,
   lastMarker = "";
 let saveBlocked = false;
@@ -293,7 +306,12 @@ let lastTime = performance.now(),
   lastPersist = performance.now();
 function tick() {
   const now = performance.now();
-  if (clockActive && c.state) c.state.elapsedMs += Math.max(0, now - lastTime);
+  if (clockActive && c.state) {
+    const before = c.state.elapsedMs;
+    c.state.elapsedMs += Math.max(0, now - lastTime);
+    const closing = c.learning ? closingTimeMs(c.learning.options) : Infinity;
+    if (before < closing && c.state.elapsedMs >= closing) closingDue = true;
+  }
   lastTime = now;
   clockActive = Boolean(
     c.state &&
@@ -303,6 +321,7 @@ function tick() {
     !document.hidden &&
     !phonePortrait.matches,
   );
+  wakeLock.set(clockActive && now - lastTouch < WAKE_IDLE_MS);
   hintClock.update(now, clockActive && !c.modal && !c.running);
   const timer = document.getElementById("timer");
   if (timer && c.state) timer.textContent = time(c.state.elapsedMs);
@@ -356,7 +375,10 @@ function persist() {
   }
 }
 function say(message: string) {
-  if (/열리지|다시|아니에요|기호가 이어지지/.test(message)) mistakes++;
+  if (/열리지|다시|아니에요|기호가 이어지지/.test(message)) {
+    mistakes++;
+    player.play("retry");
+  }
   c.toast = message;
   const adapted = adaptEpisodeHtml(
     message,
@@ -422,10 +444,12 @@ function render(focusKey?: string) {
   const deviceScroll = previousDevice?.scrollTop ?? 0;
   const previousMemo =
     previousDevice?.querySelector<HTMLElement>(".memo-board");
-  const memoViewport = `${innerWidth}x${innerHeight}`;
+  const memoViewport = `${innerWidth}x${innerHeight}:${!!c.largeText}`;
   const previousMemoHeight =
     previousMemo?.dataset.layoutViewport === memoViewport
-      ? previousMemo.getBoundingClientRect().height
+      ? // Large text zooms the panel; min-height is set in unzoomed pixels.
+        previousMemo.getBoundingClientRect().height /
+        (previousMemo.currentCSSZoom ?? 1)
       : 0;
   const current = route();
   const pack = episode(
@@ -474,6 +498,7 @@ function render(focusKey?: string) {
     "reduce-motion",
     c.state?.settings.reducedMotion ?? c.setupReduced,
   );
+  root.classList.toggle("large-text", !!c.largeText);
   document.body.classList.toggle("in-game", current === "/play");
   root.classList.toggle(
     "has-start-screen",
@@ -524,35 +549,29 @@ function render(focusKey?: string) {
   }
   if (device && device.dataset.device === deviceKey)
     device.scrollTop = deviceScroll;
+  // Shown for one render: replaying the arrival on every tap would distract.
+  if (current === "/play" && !c.modal) c.justFound = null;
   const scrollCue = document.querySelector<HTMLElement>(".device-scroll-cue");
   if (device && scrollCue) {
-    // Device content flows in #app. Observe the real scroller, not the
-    // non-scrolling device card, and remove listeners before the next render.
-    const scroller =
-      device.scrollHeight > device.clientHeight + 2 ? device : root;
-    const phoneCue = document.querySelector<HTMLElement>(
-      "[data-phone-scroll-hint]",
-    );
+    // The device flows in #app, so #app is the scroller. Only device content
+    // counts: the tool tray below it is not something to look for.
     const updateCue = () => {
-      const scrollable = scroller.scrollHeight > scroller.clientHeight + 2;
+      const last = [...device.children]
+        .reverse()
+        .find((el) => el.getClientRects().length);
       const below =
-        scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 8;
-      scrollCue.hidden = !scrollable;
-      scrollCue.textContent = below
-        ? "↓ 아래에도 장치가 있어요 · 위아래로 움직여 살펴봐요"
-        : "↑ 위쪽 단서를 다시 살펴볼 수 있어요";
-      if (phoneCue) {
-        phoneCue.hidden = !scrollable;
-        phoneCue.textContent = below ? "↓ 아래도 있어요" : "↑ 위로 돌아보기";
-      }
+        !!last &&
+        last.getBoundingClientRect().bottom >
+          root.getBoundingClientRect().bottom + 24;
+      scrollCue.hidden = !below;
     };
     updateCue();
-    scroller.addEventListener("scroll", updateCue, { passive: true });
+    root.addEventListener("scroll", updateCue, { passive: true });
     const observer = new ResizeObserver(updateCue);
     observer.observe(root);
     observer.observe(device);
     clearScrollCue = () => {
-      scroller.removeEventListener("scroll", updateCue);
+      root.removeEventListener("scroll", updateCue);
       observer.disconnect();
     };
   }
@@ -834,6 +853,7 @@ function finishPuzzle(id: PuzzleId) {
   ];
   c.held = null;
   c.selected = null;
+  c.justFound = id;
   c.reward = {
     puzzle: id,
     title: FRAGMENTS[PUZZLES.indexOf(id)] + " 조각을 찾았어요!",
@@ -1322,6 +1342,12 @@ async function handle(action: string, value: string) {
         hintClock.reset();
       }
       return;
+    case "hint-later":
+      c.hintSuggested = false;
+      mistakes = 0;
+      hintClock.reset();
+      render("goal:");
+      return;
     case "follow-clue":
       if (!s || !active(s)) return;
       c.modal = null;
@@ -1396,12 +1422,14 @@ async function handle(action: string, value: string) {
         storage?.removeItem(experienceKey(key));
         storage?.removeItem(readAloudKey);
         storage?.removeItem(plainWordsKey);
+        storage?.removeItem(largeTextKey);
         saveCoordinator.wrote();
       } catch {}
       void fullscreen.exit();
       stopSpeaking();
       c.readAloud = false;
       c.plainWords = false;
+      c.largeText = false;
       c.state = null;
       c.saved = false;
       c.selected = null;
@@ -1588,11 +1616,14 @@ root.addEventListener("change", (event) => {
     const name = input.dataset.setting;
     if (name === "setup-sound") c.setupSound = input.checked;
     if (name === "setup-reduced") c.setupReduced = input.checked;
-    if (name === "read-aloud" || name === "plain-words") {
+    if (["read-aloud", "plain-words", "large-text"].includes(name)) {
       if (name === "read-aloud") {
         c.readAloud = input.checked;
         rememberPreference(readAloudKey, input.checked);
         if (!input.checked) stopSpeaking();
+      } else if (name === "large-text") {
+        c.largeText = input.checked;
+        rememberPreference(largeTextKey, input.checked);
       } else {
         c.plainWords = input.checked;
         rememberPreference(plainWordsKey, input.checked);
@@ -1692,6 +1723,13 @@ window.addEventListener("storage", (event) => {
 });
 setInterval(() => {
   tick();
+  // Said once, and only when no dialog or rolling ball would hide it.
+  if (closingDue && clockActive && !c.modal && !c.running) {
+    closingDue = false;
+    say(
+      "수업이 5분쯤 남았어요. 이제 마무리할 시간이에요. 다 풀지 못해도 괜찮아요.",
+    );
+  }
   if (
     c.state &&
     active(c.state) &&

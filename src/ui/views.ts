@@ -17,6 +17,7 @@ import {
   score,
   PUZZLES,
   type Progress,
+  type PuzzleId,
   type GameConfig,
   type School,
   type ItemId,
@@ -46,6 +47,9 @@ export interface ViewContext {
   groupNumber?: number;
   classBoard?: import("../tools/classboard").ClassBoard;
   plainWords?: boolean;
+  largeText?: boolean;
+  /** Puzzle whose piece was just won, until the room or panel shows it. */
+  justFound?: PuzzleId | null;
   /** Variation seed fixed by materials printed before the next new game. */
   draftSeed?: number;
   speech?: boolean;
@@ -108,7 +112,7 @@ export function setup(c: ViewContext) {
   const schoolCard = c.schools.length
     ? `<div class="surface"><h2>활동 학교 선택</h2><label for="school-search">등록 학교 검색</label><input id="school-search" data-input="school-query" value="${esc(c.schoolQuery)}" placeholder="등록된 학교 이름 찾기" autocomplete="off" /><div id="school-options" class="school-options">${schoolOptions(c, matches)}</div><p class="notice">${c.config?.activeRound?.acceptingResults ? esc(c.config.activeRound.label) + (c.lessonDraft && isPracticeLesson(c.lessonDraft) ? " · 결과 접수 중이지만 지금 설정은 연습 모드예요. 공식 결과를 내려면 아래 ‘더 자세히’에서 ‘기본 공식 규칙으로 맞추기’를 눌러요." : ` · 결과 접수 중 · 공식 규칙으로 시작해요.${c.config?.activeRound?.season ? ` 이번 회차는 시즌 ${c.config.activeRound.season} 암호예요.` : ""}`) : "연습 모드로 시작해요."}</p></div>`
     : "";
-  return `<main id="main" class="narrow setup-screen"><a class="back-link" href="#/">← 시작 화면</a><span class="eyebrow">시작하기 전에 · 1 / 2</span><h1>우리 모둠, 준비됐나요?</h1><p>${c.schools.length ? "학교 선택은 소속 인증이 아니에요. 학교 없이도 모든 퍼즐을 풀 수 있어요." : "학교 선택이나 이름 입력 없이 바로 시작할 수 있어요."}</p>${schoolCard}<div class="surface"><h2>편안하게 활동해요</h2><div class="setup-controls"><label class="check-label"><input type="checkbox" data-setting="setup-sound" ${c.setupSound ? "checked" : ""} /> 효과음 켜기 (기본 끄기)</label><label class="check-label"><input type="checkbox" data-setting="setup-reduced" ${c.setupReduced ? "checked" : ""} /> 움직임 줄이기</label></div><p>이야기와 모든 단서는 소리 없이도 읽을 수 있어요.</p></div>${c.authorDraft && c.lessonDraft?.authored ? `<p class="setup-custom">수업 파일 적용 · ${esc(c.authorDraft.title)} · 연습 활동 ${b("기본 이야기 사용", "author-clear")}</p>` : ""}${lessonSetup(c, true)}${b("이야기와 조작 안내 보기 →", "setup-next", "", 'class="primary large start-next"')}</main>`;
+  return `<main id="main" class="narrow setup-screen"><a class="back-link" href="#/">← 시작 화면</a><span class="eyebrow">시작하기 전에 · 1 / 2</span><h1>우리 모둠, 준비됐나요?</h1><p>${c.schools.length ? "학교 선택은 소속 인증이 아니에요. 학교 없이도 모든 퍼즐을 풀 수 있어요." : "학교 선택이나 이름 입력 없이 바로 시작할 수 있어요."}</p>${schoolCard}${c.authorDraft && c.lessonDraft?.authored ? `<p class="setup-custom">수업 파일 적용 · ${esc(c.authorDraft.title)} · 연습 활동 ${b("기본 이야기 사용", "author-clear")}</p>` : ""}${lessonSetup(c, "quick")}${b("다음 →", "setup-next", "", 'class="primary large start-next"')}<details class="surface optional-controls comfort-options" data-disclosure="comfort"><summary>소리·움직임·글씨 크기</summary><div class="setup-controls"><label class="check-label"><input type="checkbox" data-setting="setup-sound" ${c.setupSound ? "checked" : ""} /> 효과음 켜기 (기본 끄기)</label><label class="check-label"><input type="checkbox" data-setting="setup-reduced" ${c.setupReduced ? "checked" : ""} /> 움직임 줄이기</label><label class="check-label"><input type="checkbox" data-setting="large-text" ${c.largeText ? "checked" : ""} /> 큰 글씨</label></div><p>이야기와 모든 단서는 소리 없이도 읽을 수 있어요.</p></details>${lessonSetup(c, "more")}</main>`;
 }
 export function schoolOptions(
   c: ViewContext,
@@ -119,13 +123,13 @@ export function schoolOptions(
   return `${b(`학교 없이 체험 ${c.setupSchool === null ? "✓ 선택됨" : ""}`, "choose-school", "", `aria-pressed="${c.setupSchool === null}"`)}${matches.map((s) => b(`${esc(s.name)} ${c.setupSchool === s.schoolId ? "✓ 선택됨" : ""}`, "choose-school", s.schoolId, `aria-pressed="${c.setupSchool === s.schoolId}"`)).join("")}${!c.schools.length ? '<p class="muted">아직 등록된 학교가 없어요. 학교 없이 체험을 선택해 주세요.</p>' : !matches.length ? "<p>검색 결과가 없어요.</p>" : ""}`;
 }
 export function intro(c: ViewContext) {
-  return `<main id="main" class="narrow intro-screen"><span class="eyebrow">모험의 시작 · 2 / 2</span><h1>${esc(c.learning?.extras.custom?.title ?? "우정 열쇠가 사라졌어요!")}</h1><div class="story-characters">${["토끼", "곰", "여우", "다람쥐"].map((n) => animal(n, 80)).join("")}</div><div class="surface"><p>${esc(c.learning?.extras.custom?.intro ?? "친구사랑 축제의 마지막 활동은 가상 교실 방탈출이에요.")}</p><p>장치를 풀어 우정 조각 다섯 개를 모으고, 숨겨진 열쇠를 찾아요.</p><p><strong>진짜 교실 문은 잠그지 않아요.</strong> 언제든 쉬거나 어른에게 도움을 요청할 수 있어요.</p></div><div class="instructions"><div>${icon("note", 32)}<h2>둘러보기</h2><p>좌우 버튼을 누르거나 화면을 밀어요.</p></div><div>${icon("bag", 32)}<h2>이동하기</h2><p>‘이동’을 눌러 장소를 골라요.</p></div><div>${icon("hint", 32)}<h2>살펴보기</h2><p>물건이나 이름을 눌러요. 못 찾겠으면 ‘다음’ 표시를 찾아요.</p></div></div><p>시간은 ‘게임 시작’부터 흘러요. ‘메뉴’나 ‘화면 줄이기’로 전체화면을 나갈 수 있어요.</p><p>모둠의 1~4번 자리를 정해요. 다음 조작 친구는 화면에서 알려 줘요.</p>${b("게임 시작 →", "start", "", 'class="primary large start-next"')}${b("30초 조작 연습 · 선택", "modal", "tutorial")}</main>`;
+  return `<main id="main" class="narrow intro-screen"><span class="eyebrow">모험의 시작 · 2 / 2</span><h1>${esc(c.learning?.extras.custom?.title ?? "우정 열쇠가 사라졌어요!")}</h1><div class="story-characters">${["토끼", "곰", "여우", "다람쥐"].map((n) => animal(n, 80)).join("")}</div><div class="surface"><p>${esc(c.learning?.extras.custom?.intro ?? "친구사랑 축제의 마지막 활동은 가상 교실 방탈출이에요.")}</p><p>장치를 풀어 우정 조각 다섯 개를 모으고, 숨겨진 열쇠를 찾아요.</p><p><strong>진짜 교실 문은 잠그지 않아요.</strong> 언제든 쉬거나 어른에게 도움을 요청할 수 있어요.</p></div><p>모둠의 1~4번 자리를 정해요. 누가 조작할 차례인지 화면에서 알려 줘요.</p>${b("게임 시작 →", "start", "", 'class="primary large start-next"')}${b("30초 조작 연습 · 선택", "modal", "tutorial")}<details class="surface optional-controls how-to" data-disclosure="how-to"><summary>조작 방법 미리 보기</summary><div class="instructions"><div>${icon("note", 32)}<h2>둘러보기</h2><p>좌우 버튼을 누르거나 화면을 밀어요.</p></div><div>${icon("bag", 32)}<h2>이동하기</h2><p>‘이동’을 눌러 장소를 골라요.</p></div><div>${icon("hint", 32)}<h2>살펴보기</h2><p>물건이나 이름을 눌러요. 못 찾겠으면 ‘다음’ 표시를 찾아요.</p></div></div><p>시간은 ‘게임 시작’부터 흘러요. ‘메뉴’나 ‘화면 줄이기’로 전체화면을 나갈 수 있어요.</p></details></main>`;
 }
 export function play(c: ViewContext) {
   return renderPlay(c);
 }
 export function landscapeStart() {
-  return `<main id="main" class="landscape-start"><section class="surface"><div class="rotate-phone-art" aria-hidden="true"><span>▯</span><b>↷</b><span>▭</span></div><h1 tabindex="-1">기기를 가로로 돌려 주세요</h1><p class="landscape-message">가로로 돌리면 게임이 자동으로 시작돼요.</p><p>화면이 돌아가지 않으면<br>휴대폰의 <strong>화면 회전 잠금</strong>을 꺼 주세요.</p><p class="muted">가로 화면을 준비하는 동안 활동 시간은 흐르지 않아요.</p>${b("시작 화면으로", "home")}</section></main>`;
+  return `<main id="main" class="landscape-start"><section class="surface"><div class="rotate-phone-art" aria-hidden="true"><span>▯</span><b>↷</b><span>▭</span></div><h1 tabindex="-1">기기를 가로로 돌려 주세요</h1><p class="landscape-message">가로로 돌리면 게임이 자동으로 시작돼요.</p><p>화면이 돌아가지 않으면<br>기기의 <strong>화면 회전 잠금</strong>을 꺼 주세요.</p><p class="muted">가로 화면을 준비하는 동안 활동 시간은 흐르지 않아요.</p>${b("시작 화면으로", "home")}</section></main>`;
 }
 export function result(c: ViewContext) {
   const s = c.state!,
@@ -235,7 +239,7 @@ export function modalContent(c: ViewContext) {
     case "pause":
       return `<h2 id="dialog-title">잠깐, 쉬어 가요</h2><p>진행은 그대로예요. 활동 시간도 멈춰 있어요.</p><p class="resume-location">이어갈 곳 · <strong>${esc(OBJECTS.find((o) => o.id === c.objectId)?.name ?? "교실 탐색")}</strong></p><div class="pause-actions">${b("탐색 계속하기", "resume", "", 'class="primary"')}${b("저장하고 시작 화면으로", "save-home")}</div>`;
     case "settings":
-      return `<h2 id="dialog-title">활동 설정</h2>${c.learning?.options.grade === "guided" ? "<p>현재 난이도: 쉬움 · 차근차근</p>" : b("쉬운 난이도로 바꾸기", "easy-mode", "", 'class="primary"') + "<p>찾은 단서·도구·점수는 유지하고, 쉬운 연습 활동으로 이어가요.</p>"}<label class="check-label"><input type="checkbox" data-setting="sound" ${s?.settings.sound ? "checked" : ""} /> 효과음 켜기</label><label class="check-label"><input type="checkbox" data-setting="reduced" ${s?.settings.reducedMotion ? "checked" : ""} /> 움직임 줄이기</label>${c.speech ? `<label class="check-label"><input type="checkbox" data-setting="read-aloud" ${c.readAloud ? "checked" : ""} /> 글 읽어 주기</label>` : ""}<label class="check-label"><input type="checkbox" data-setting="plain-words" ${c.plainWords ? "checked" : ""} /> 쉬운 말로 보기</label><p>소리 없이도 모든 단서를 읽을 수 있어요. 움직임 줄이기를 켜면 바로 이동해요.${c.speech ? " 글 읽어 주기를 켜면 조사 화면과 대화창에 「읽어 주기」 버튼이 생기고, 안내 문장을 소리 내어 읽어요." : ""} 쉬운 말로 보기를 켜면 어려운 낱말을 쉬운 말로 바꾸고, 물건마다 지금 할 일을 한 줄로 보여 줘요.</p>`;
+      return `<h2 id="dialog-title">활동 설정</h2>${c.learning?.options.grade === "guided" ? "<p>현재 난이도: 쉬움 · 차근차근</p>" : b("쉬운 난이도로 바꾸기", "easy-mode", "", 'class="primary"') + "<p>찾은 단서·도구·점수는 유지하고, 쉬운 연습 활동으로 이어가요.</p>"}<label class="check-label"><input type="checkbox" data-setting="sound" ${s?.settings.sound ? "checked" : ""} /> 효과음 켜기</label><label class="check-label"><input type="checkbox" data-setting="reduced" ${s?.settings.reducedMotion ? "checked" : ""} /> 움직임 줄이기</label>${c.speech ? `<label class="check-label"><input type="checkbox" data-setting="read-aloud" ${c.readAloud ? "checked" : ""} /> 글 읽어 주기</label>` : ""}<label class="check-label"><input type="checkbox" data-setting="plain-words" ${c.plainWords ? "checked" : ""} /> 쉬운 말로 보기</label><label class="check-label"><input type="checkbox" data-setting="large-text" ${c.largeText ? "checked" : ""} /> 큰 글씨</label><p>소리 없이도 모든 단서를 읽을 수 있어요. 움직임 줄이기를 켜면 바로 이동해요.${c.speech ? " 글 읽어 주기를 켜면 조사 화면과 대화창에 「읽어 주기」 버튼이 생기고, 안내 문장을 소리 내어 읽어요." : ""} 쉬운 말로 보기를 켜면 어려운 낱말을 쉬운 말로 바꾸고, 물건마다 지금 할 일을 한 줄로 보여 줘요.</p>`;
     case "exit-confirm":
       return `<h2 id="dialog-title">우정 조각을 모두 모았어요!</h2><p>문을 열면 탈출 성공이에요. ${s ? score(s) : 0}점으로 완료해요.</p><p>추가 단서는 선택 활동이에요.${s?.foundBonusIds.length === 4 ? " 모두 찾았어요!" : ` 남은 ${4 - (s?.foundBonusIds.length ?? 0)}개를 풀지 않아도 성공이에요.`}</p>${b("문 열고 탈출하기 →", "escape-confirm", "", 'class="primary"')}${b("추가 단서 더 찾아보기", "close-modal")}`;
     case "erase":

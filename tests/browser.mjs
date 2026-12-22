@@ -874,6 +874,124 @@ try {
     );
   }
   {
+    // Classroom laptop size: the puzzle starts near the top, the turn is always
+    // named, and wrong tries are marked and followed by a calm offer of help.
+    const cctx = await browser.newContext({
+      viewport: { width: 1366, height: 650 },
+    });
+    await cctx.addInitScript(() => {
+      window.__wake = [];
+      Object.defineProperty(navigator, "wakeLock", {
+        configurable: true,
+        value: {
+          async request() {
+            window.__wake.push("on");
+            return {
+              released: false,
+              release: async () => void window.__wake.push("off"),
+            };
+          },
+        },
+      });
+    });
+    const cp = await cctx.newPage();
+    track(cp);
+    const cd = driver(cp, false);
+    await cp.goto(base);
+    await cp
+      .getByRole("heading", { name: "사라진 우정 열쇠", exact: true })
+      .waitFor();
+    await cd.act("new");
+    await cd.act("lesson", "grade:standard");
+    await expect(cp.locator('button[data-action="setup-next"]')).toBeInViewport(
+      { ratio: 1 },
+    );
+    await toStory(cp, cd);
+    await expect(cp.locator('button[data-action="start"]')).toBeInViewport({
+      ratio: 1,
+    });
+    await cd.act("start");
+    await cd.settled();
+    await expect(cp.locator(".explore-hud .turn-chip")).toContainText("4번");
+    await expect.poll(() => cp.evaluate(() => window.__wake.join())).toBe("on");
+    for (const id of ["O01", "O03", "O04", "O05", "O10"]) await cd.inspect(id);
+    await cd.inspect("O02");
+    const top = await cp
+      .locator(".memo-slots")
+      .evaluate((el) => el.getBoundingClientRect().top);
+    assert.ok(top < 330, `memo slots start at ${top}px of 650`);
+    await expect(cp.locator(".device-scroll-cue")).toBeVisible();
+    await layout(cp, "laptop panel");
+    await axeCheck(cp, "laptop panel");
+    // Three wrong rows in a row bring up the offer; "later" puts it away.
+    const wrongRow = async () => {
+      while (await cp.locator(".memo-slot:enabled").count())
+        await cd.act("memo-remove", "0");
+      const cards = cp.locator('[data-action="memo-pick"]');
+      const ids = await cards.evaluateAll((all) =>
+        all.map((el) => el.dataset.value),
+      );
+      for (const id of ["P1-C5", ...ids.filter((x) => x !== "P1-C5")].slice(
+        0,
+        3,
+      ))
+        await cd.act("memo-pick", id);
+    };
+    await wrongRow();
+    assert.ok((await cp.locator(".memo-slot.is-wrong").count()) > 0);
+    await shot(cp, "laptop-01-wrong");
+    await wrongRow();
+    await wrongRow();
+    await expect(cp.locator(".hint-nudge")).toBeInViewport({ ratio: 1 });
+    await axeCheck(cp, "laptop hint offer");
+    await layout(cp, "laptop hint offer");
+    await shot(cp, "laptop-02-hint-offer");
+    await cd.act("hint-later");
+    await expect(cp.locator(".hint-nudge")).toHaveCount(0);
+    // Large text stays on after a reload and still fits.
+    await cd.act("modal", "settings");
+    await cp.locator('[data-setting="large-text"]').check();
+    await layout(cp, "laptop large-text dialog");
+    await cd.act("close-modal");
+    await layout(cp, "laptop large-text panel");
+    await shot(cp, "laptop-03-large-text");
+    await cd.act("close-panel");
+    await cd.settled();
+    await layout(cp, "laptop large-text room");
+    await shot(cp, "laptop-04-large-room");
+    await cd.act("pause");
+    await expect
+      .poll(() => cp.evaluate(() => window.__wake.at(-1)))
+      .toBe("off");
+    // Just before the closing time of a 25-minute lesson.
+    await cp.evaluate(() => {
+      const name = Object.keys(localStorage).find((k) =>
+        k.endsWith(":progress:v1"),
+      );
+      const value = JSON.parse(localStorage.getItem(name));
+      value.elapsedMs = 17 * 60000 - 1500;
+      sessionStorage.setItem("closing", JSON.stringify([name, value]));
+    });
+    await cctx.addInitScript(() => {
+      const next = sessionStorage.getItem("closing");
+      if (!next) return;
+      sessionStorage.removeItem("closing");
+      const [name, value] = JSON.parse(next);
+      localStorage.setItem(name, JSON.stringify(value));
+    });
+    await cp.reload();
+    await cd.act("resume");
+    await expect(cp.locator("#toast")).toContainText("5분쯤 남았어요", {
+      timeout: 8000,
+    });
+    await expect(cp.locator("#app")).toHaveClass(/large-text/);
+    await cctx.close();
+    currentPage = page;
+    pass(
+      "laptop panel starts high; turn chip, wrong marks, hint offer, large text, wake lock and closing notice work",
+    );
+  }
+  {
     // A teacher's lesson file can rename objects; the game, the object list and
     // the 3D labels all use the new name while the puzzle logic stays the same.
     const actx = await browser.newContext({
